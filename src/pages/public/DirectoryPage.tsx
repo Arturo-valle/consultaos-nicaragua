@@ -139,7 +139,7 @@ export default function DirectoryPage() {
                         <span className="text-xs text-[var(--color-text-muted)] ml-1">{doc.rating} ({doc.reviewCount})</span>
                       </div>
                       <div className={`flex items-center gap-3 mt-3 text-xs text-[var(--color-text-muted)] ${viewMode === 'list' ? 'mt-0' : ''}`}>
-                        <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{doc.locations[0]?.city}</span>
+                        <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{doc.locations?.[0]?.city || "Managua"}</span>
                         <span>{doc.yearsExperience} años</span>
                         {doc.acceptsVirtual && <Badge variant="outline" className="text-[10px] px-1.5 py-0">Virtual</Badge>}
                       </div>

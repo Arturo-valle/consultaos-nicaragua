@@ -113,7 +113,7 @@ export default function DoctorProfilePage() {
                 <h2 className="font-heading text-lg font-semibold mb-3">Sobre mí</h2>
                 <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">{doctor.bio}</p>
                 <div className="flex flex-wrap gap-2 mt-4">
-                  {doctor.specialties.map(s => (
+                  {(doctor.specialties || []).map(s => (
                     <Badge key={s} variant="outline" className="rounded-xl">{s}</Badge>
                   ))}
                 </div>
@@ -133,7 +133,7 @@ export default function DoctorProfilePage() {
                 <Card className="border-[var(--color-border)]">
                   <CardContent className="p-0">
                     <div className="divide-y divide-[var(--color-border)]">
-                      {doctor.services.map(svc => (
+                      {(doctor.services || []).map(svc => (
                         <div key={svc.id} className="flex items-center justify-between p-4 hover:bg-[var(--color-background)] transition-colors">
                           <div>
                             <h4 className="font-medium text-sm">{svc.name}</h4>
@@ -239,15 +239,21 @@ export default function DoctorProfilePage() {
                 <div className="space-y-3 mb-6">
                   <div className="flex items-center gap-2 text-sm">
                     <MapPin className="h-4 w-4 text-[var(--color-text-muted)]" />
-                    <span>{doctor.locations[0]?.clinicName}</span>
+                    <span>{doctor.locations?.[0]?.clinicName || "Consultorio Médico"}</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     <MapPin className="h-4 w-4 text-[var(--color-text-muted)]" />
-                    <span>{doctor.locations[0]?.address}, {doctor.locations[0]?.city}</span>
+                    <span>
+                      {doctor.locations?.[0]?.address ? (
+                        `${doctor.locations[0].address}, ${doctor.locations[0].city}`
+                      ) : (
+                        "Managua, Nicaragua"
+                      )}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     <Phone className="h-4 w-4 text-[var(--color-text-muted)]" />
-                    <span>{doctor.locations[0]?.phone}</span>
+                    <span>{doctor.locations?.[0]?.phone || "N/D"}</span>
                   </div>
                   {doctor.acceptsVirtual && (
                     <div className="flex items-center gap-2 text-sm">

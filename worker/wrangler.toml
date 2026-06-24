@@ -1,0 +1,16 @@
+name = "consultaos-backend"
+main = "src/index.ts"
+compatibility_date = "2024-05-02"
+
+[vars]
+DATABASE_URL = "postgresql://neondb_owner:npg_tcdyW2mev9oj@ep-twilight-dew-ajqvtbsa-pooler.c-3.us-east-2.aws.neon.tech/neondb?channel_binding=require&sslmode=require"
+CLOUDFLARE_ACCOUNT_ID = "6b110c77818243752bd803fe71603797"
+R2_ACCESS_KEY_ID = "c5da87986ef58377972cffc6ae1cc1b4"
+R2_SECRET_ACCESS_KEY = "803837005e39aebf9f0bbe5b8e655b00ac23300cf77cf0af981f05689c6a52df"
+R2_ENDPOINT = "https://6b110c77818243752bd803fe71603797.r2.cloudflarestorage.com"
+JWT_SECRET = "supersecretkeyforconsultaosnicaraguamvp2026"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "consultaos-files"
+preview_bucket_name = "consultaos-files-preview"

@@ -1,7 +1,7 @@
 import { useToast } from '@/components/ui/toast';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { ChevronRight, ChevronLeft, Check, Upload, AlertCircle, Loader2 } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Check, Upload, AlertCircle, Loader2, FileText, Trash2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DashboardSkeleton } from '@/components/ui/skeleton';
@@ -25,9 +25,13 @@ type IntakePayload = Omit<IntakeForm, 'id' | 'appointmentId' | 'completedAt'>;
 
 export default function PatientPreRegistration() {
   const { appointmentId } = useParams();
+  const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedAppointmentId, setSelectedAppointmentId] = useState(appointmentId ?? '');
   const [submitted, setSubmitted] = useState(false);
+  const [uploadedFiles, setUploadedFiles] = useState<any[]>([]);
+  const [uploading, setUploading] = useState(false);
+  
   const [form, setForm] = useState<IntakePayload>({
     reasonForVisit: '',
     symptoms: '',
@@ -47,13 +51,48 @@ export default function PatientPreRegistration() {
   const eligibleAppointments = (appointments ?? []).filter(a => ['confirmed', 'requested'].includes(a.status));
   const activeAppointmentId = selectedAppointmentId || appointmentId || eligibleAppointments[0]?.id || '';
 
-  const updateForm = (field: keyof IntakePayload, value: string | boolean) => {
+  const updateForm = (field: keyof IntakePayload, value: string | boolean | number) => {
     setForm(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const res = await api.uploadFile(file, 'medical_document', 'doctor_patient_shared');
+      if (res.success && res.data) {
+        setUploadedFiles(prev => [...prev, res.data]);
+        toast({ type: 'success', title: 'Archivo subido', message: `Se cargó ${file.name} correctamente.` });
+      }
+    } catch (err: any) {
+      toast({ type: 'error', title: 'Error al subir', message: err.message });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleRemoveFile = async (id: string) => {
+    try {
+      const res = await api.request<any>('DELETE', `/files/${id}`);
+      if (res.success) {
+        setUploadedFiles(prev => prev.filter(f => f.id !== id));
+        toast({ type: 'success', title: 'Archivo eliminado', message: 'El archivo se eliminó de R2.' });
+      }
+    } catch (err: any) {
+      toast({ type: 'error', title: 'Error al eliminar', message: err.message });
+    }
   };
 
   const handleSubmit = async () => {
     if (!activeAppointmentId || !form.consentAccepted) return;
-    const result = await submitMutation.execute({ appointmentId: activeAppointmentId, data: form });
+    const result = await submitMutation.execute({
+      appointmentId: activeAppointmentId,
+      data: {
+        ...form,
+        attachedFilesCount: uploadedFiles.length
+      }
+    });
     if (result) setSubmitted(true);
   };
 
@@ -76,7 +115,14 @@ export default function PatientPreRegistration() {
           <h1 className="font-heading text-2xl font-bold">Pre-registro</h1>
           <p className="text-[var(--color-text-secondary)] mt-1">Completá tus datos antes de la consulta</p>
         </div>
-        <Card className="border-red-200 bg-red-50"><CardContent className="p-6 text-center text-red-700"><AlertCircle className="h-6 w-6 mx-auto mb-3" /><p className="text-sm font-medium">No pudimos cargar tus citas</p><p className="text-xs mt-1">{error}</p><Button variant="outline" size="sm" className="mt-2 rounded-xl text-xs" onClick={refetch}>Intentar de nuevo</Button></CardContent></Card>
+        <Card className="border-red-200 bg-red-50">
+          <CardContent className="p-6 text-center text-red-700">
+            <AlertCircle className="h-6 w-6 mx-auto mb-3" />
+            <p className="text-sm font-medium">No pudimos cargar tus citas</p>
+            <p className="text-xs mt-1">{error}</p>
+            <Button variant="outline" size="sm" className="mt-2 rounded-xl text-xs" onClick={refetch}>Intentar de nuevo</Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }
@@ -88,7 +134,9 @@ export default function PatientPreRegistration() {
           <h1 className="font-heading text-2xl font-bold">Pre-registro</h1>
           <p className="text-[var(--color-text-secondary)] mt-1">Completá tus datos antes de la consulta</p>
         </div>
-        <Card className="border-[var(--color-border)]"><CardContent className="p-12 text-center text-[var(--color-text-muted)]">No tenés citas próximas disponibles para pre-registro</CardContent></Card>
+        <Card className="border-[var(--color-border)]">
+          <CardContent className="p-12 text-center text-[var(--color-text-muted)]">No tenés citas próximas disponibles para pre-registro</CardContent>
+        </Card>
       </div>
     );
   }
@@ -100,7 +148,13 @@ export default function PatientPreRegistration() {
           <h1 className="font-heading text-2xl font-bold">Pre-registro</h1>
           <p className="text-[var(--color-text-secondary)] mt-1">Completá tus datos antes de la consulta</p>
         </div>
-        <Card className="border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5"><CardContent className="p-12 text-center"><Check className="h-10 w-10 text-[var(--color-primary)] mx-auto mb-3" /><p className="text-sm font-medium">Pre-registro enviado correctamente</p><p className="text-xs text-[var(--color-text-muted)] mt-1">Tu médico recibirá esta información antes de la consulta.</p></CardContent></Card>
+        <Card className="border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5">
+          <CardContent className="p-12 text-center">
+            <Check className="h-10 w-10 text-[var(--color-primary)] mx-auto mb-3" />
+            <p className="text-sm font-medium">Pre-registro enviado correctamente</p>
+            <p className="text-xs text-[var(--color-text-muted)] mt-1">Tu médico recibirá esta información antes de la consulta.</p>
+          </CardContent>
+        </Card>
       </div>
     );
   }
@@ -116,14 +170,18 @@ export default function PatientPreRegistration() {
         <Card className="border-[var(--color-border)]">
           <CardContent className="p-4">
             <Label>Cita para pre-registro</Label>
-            <Select>
-              <SelectTrigger className="mt-1.5" value={activeAppointmentId} onChange={e => setSelectedAppointmentId((e.target as HTMLSelectElement).value)}><SelectValue placeholder="Seleccionar cita" /></SelectTrigger>
-              <SelectContent>
-                {eligibleAppointments.map(apt => (
-                  <SelectItem key={apt.id} value={apt.id}>{apt.doctorName} — {apt.serviceName}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <SelectTrigger
+              className="mt-1.5"
+              value={activeAppointmentId}
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setSelectedAppointmentId(e.target.value)}
+            >
+              <option value="">Seleccionar cita</option>
+              {eligibleAppointments.map(apt => (
+                <option key={apt.id} value={apt.id}>
+                  {apt.doctorName} — {apt.serviceName}
+                </option>
+              ))}
+            </SelectTrigger>
           </CardContent>
         </Card>
       )}
@@ -168,13 +226,39 @@ export default function PatientPreRegistration() {
           )}
           {currentStep === 4 && (
             <div className="space-y-4">
-              <div className="border-2 border-dashed border-[var(--color-border)] rounded-xl p-8 text-center">
-                <Upload className="h-8 w-8 text-[var(--color-text-muted)] mx-auto mb-3" />
+              <input type="file" id="file-upload-input" className="hidden" onChange={handleFileChange} />
+              <div
+                onClick={() => document.getElementById('file-upload-input')?.click()}
+                className="border-2 border-dashed border-[var(--color-border)] hover:border-[var(--color-primary)] rounded-xl p-8 text-center cursor-pointer transition-colors"
+              >
+                {uploading ? (
+                  <Loader2 className="h-8 w-8 text-[var(--color-primary)] mx-auto mb-3 animate-spin" />
+                ) : (
+                  <Upload className="h-8 w-8 text-[var(--color-text-muted)] mx-auto mb-3" />
+                )}
                 <p className="text-sm font-medium">Arrastrá archivos aquí o hacé click</p>
                 <p className="text-xs text-[var(--color-text-muted)] mt-1">Resultados de laboratorio, imágenes, recetas previas</p>
-                <Button variant="outline" size="sm" className="mt-4 rounded-xl">Seleccionar archivos</Button>
+                <Button variant="outline" size="sm" className="mt-4 rounded-xl" onClick={e => e.stopPropagation()}>Seleccionar archivos</Button>
               </div>
               <p className="text-xs text-[var(--color-text-muted)]">Formatos: PDF, JPG, PNG. Máximo 10MB por archivo.</p>
+
+              {/* Lista de archivos subidos */}
+              {uploadedFiles.length > 0 && (
+                <div className="space-y-2 mt-4">
+                  <Label className="text-xs font-semibold">Archivos cargados ({uploadedFiles.length})</Label>
+                  {uploadedFiles.map(file => (
+                    <div key={file.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-[var(--color-border)]">
+                      <div className="flex items-center gap-2">
+                        <FileText className="h-4 w-4 text-[var(--color-primary)]" />
+                        <span className="text-xs font-medium truncate max-w-[200px]">{file.fileName}</span>
+                      </div>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500" onClick={() => handleRemoveFile(file.id)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
           {currentStep === 5 && (

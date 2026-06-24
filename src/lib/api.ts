@@ -29,20 +29,18 @@ class ApiClient {
   private token: string | null = null
 
   constructor() {
-    this.token = localStorage.getItem("auth_token")
+    // Las sesiones se manejan mediante cookies HttpOnly seguras según el PRD
   }
 
   setToken(token: string | null) {
     this.token = token
-    if (token) localStorage.setItem("auth_token", token)
-    else localStorage.removeItem("auth_token")
   }
 
   getToken() {
     return this.token
   }
 
-  private async request<T>(method: string, path: string, body?: unknown): Promise<ApiResponse<T>> {
+  async request<T>(method: string, path: string, body?: unknown): Promise<ApiResponse<T>> {
     const headers: Record<string, string> = { "Content-Type": "application/json" }
     if (this.token) headers["Authorization"] = `Bearer ${this.token}`
 
@@ -50,6 +48,7 @@ class ApiClient {
       method,
       headers,
       body: body ? JSON.stringify(body) : undefined,
+      credentials: "include" // Requisito crítico para cookies de sesión cruzadas HttpOnly (CORS)
     })
 
     const json = await res.json()
@@ -182,6 +181,27 @@ class ApiClient {
   async createPlan(data: any) { return this.request<any>("POST", "/admin/plans", data) }
 
   async updatePlan(id: string, data: any) { return this.request<any>("PATCH", `/admin/plans/${id}`, data) }
+
+  async uploadFile(file: File, category = "medical_document", visibility = "private") {
+    const formData = new FormData()
+    formData.append("file", file)
+    formData.append("category", category)
+    formData.append("visibility", visibility)
+
+    const headers: Record<string, string> = {}
+    if (this.token) headers["Authorization"] = `Bearer ${this.token}`
+
+    const res = await fetch(`${API_BASE}/files/upload`, {
+      method: "POST",
+      headers,
+      body: formData,
+      credentials: "include"
+    })
+
+    const json = await res.json()
+    if (!res.ok) throw new ApiError(json.error || "Upload failed", res.status)
+    return json
+  }
 }
 
 export const api = new ApiClient()

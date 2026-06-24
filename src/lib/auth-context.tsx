@@ -26,18 +26,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Check existing session on mount
   useEffect(() => {
-    const token = localStorage.getItem("auth_token")
-    if (token) {
-      api.me()
-        .then((res) => {
-          if (res.success && res.data) setUser(res.data)
-          else localStorage.removeItem("auth_token")
-        })
-        .catch(() => localStorage.removeItem("auth_token"))
-        .finally(() => setLoading(false))
-    } else {
-      setLoading(false)
-    }
+    api.me()
+      .then((res) => {
+        if (res.success && res.data) setUser(res.data)
+      })
+      .catch(() => {
+        // Silencioso en caso de no estar autenticado
+      })
+      .finally(() => setLoading(false))
   }, [])
 
   const login = useCallback(async (email: string, password: string) => {

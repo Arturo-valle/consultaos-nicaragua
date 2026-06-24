@@ -173,6 +173,7 @@ export interface IntakeForm {
   pregnancyStatus?: string;
   consentAccepted: boolean;
   completedAt?: string;
+  attachedFilesCount?: number;
 }
 
 export interface VitalSigns {
@@ -206,7 +207,7 @@ export interface ContentPost {
   slug: string;
   excerpt: string;
   body: string;
-  coverUrl?: string;
+  coverFileId?: string;
   specialtyId?: string;
   status: 'draft' | 'published' | 'archived';
   publishedAt?: string;

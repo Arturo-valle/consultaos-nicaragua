@@ -38,35 +38,40 @@ export default function LandingPage() {
               <Badge className="mb-6 bg-[var(--color-primary)]/10 text-[var(--color-primary)] border-0 px-4 py-1.5 text-xs font-semibold">
                 <Shield className="h-3.5 w-3.5 mr-1.5" /> Médicos Verificados en Nicaragua
               </Badge>
-              <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight text-[var(--color-text)]">
+              <h1 className="font-heading text-3xl sm:text-5xl lg:text-5xl font-extrabold leading-tight tracking-tight text-[var(--color-text)]">
                 Encontrá tu médico ideal,{' '}
                 <span className="text-[var(--color-primary)]">agendá en minutos</span>
               </h1>
-              <p className="mt-6 text-lg text-[var(--color-text-secondary)] leading-relaxed max-w-xl">
+              <p className="mt-6 text-base sm:text-lg text-[var(--color-text-secondary)] leading-relaxed max-w-xl">
                 Buscá por especialidad, ciudad o disponibilidad. Compará precios, leé reseñas y reservá tu cita — todo desde tu celular.
               </p>
 
               {/* Search Bar */}
-              <div className="mt-8 rounded-2xl bg-white p-2 shadow-lg border border-[var(--color-border)]">
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-text-muted)]" />
+              <div className="mt-8 rounded-3xl bg-white p-2.5 shadow-xl border border-[var(--color-border)] hover:border-[var(--color-primary)]/30 focus-within:border-[var(--color-primary)]/50 focus-within:ring-4 focus-within:ring-[var(--color-primary)]/10 transition-all">
+                <div className="flex flex-col md:flex-row gap-3 items-center">
+                  <div className="flex flex-1 items-center gap-3 px-3 min-w-0 w-full">
+                    <Search className="h-5 w-5 text-[var(--color-text-muted)] shrink-0" />
                     <Input
                       placeholder="Especialidad, médico o síntoma..."
-                      className="pl-10 border-0 h-12 text-sm bg-transparent focus-visible:ring-0"
+                      className="border-0 h-12 text-sm bg-transparent focus-visible:ring-0 focus-visible:outline-none shadow-none w-full p-0"
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
                     />
                   </div>
-                  <div className="relative flex-1 sm:max-w-[200px]">
-                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-text-muted)]" />
-                    <Input placeholder="Ciudad" className="pl-10 border-0 h-12 text-sm bg-transparent focus-visible:ring-0" defaultValue="Managua" />
+                  <div className="hidden md:block h-8 w-[1px] bg-[var(--color-border)] shrink-0" />
+                  <div className="flex flex-1 items-center gap-3 px-3 min-w-0 w-full md:max-w-[200px]">
+                    <MapPin className="h-5 w-5 text-[var(--color-text-muted)] shrink-0" />
+                    <Input 
+                      placeholder="Ciudad" 
+                      className="border-0 h-12 text-sm bg-transparent focus-visible:ring-0 focus-visible:outline-none shadow-none w-full p-0" 
+                      defaultValue="Managua" 
+                    />
                   </div>
-                  <Link to={`/medicos?q=${searchQuery}`}>
-                    <Button className="h-12 px-8 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl w-full sm:w-auto">
+                  <Button asChild className="h-12 px-8 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-2xl w-full md:w-auto font-semibold shadow-md shrink-0">
+                    <Link to={`/medicos?q=${searchQuery}`}>
                       Buscar
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </div>
 
@@ -80,44 +85,86 @@ export default function LandingPage() {
 
             {/* Hero visual — doctor cards floating */}
             <div className="hidden lg:block relative">
-              <div className="relative h-[500px]">
-                {/* Floating card 1 */}
-                <div className="absolute top-0 right-0 w-72 rounded-2xl bg-white p-5 shadow-xl border border-[var(--color-border)] animate-pulse" style={{ animationDuration: '3s' }}>
+              {/* Círculos decorativos de fondo con desenfoque de profundidad (Premium Glassmorphism background) */}
+              <div className="absolute top-12 left-10 w-72 h-72 rounded-full bg-[var(--color-primary)]/10 blur-3xl -z-10 animate-pulse" style={{ animationDuration: '8s' }} />
+              <div className="absolute bottom-12 right-10 w-64 h-64 rounded-full bg-[var(--color-primary-light)]/15 blur-3xl -z-10 animate-pulse" style={{ animationDuration: '6s', animationDelay: '2s' }} />
+              
+              <div className="relative h-[500px] w-full">
+                {/* Floating card 1 - Médica de ejemplo */}
+                <div 
+                  className="absolute top-2 right-2 w-[310px] rounded-2xl bg-white p-5 shadow-2xl border border-[var(--color-border)] hover:border-[var(--color-primary)]/20 transition-all hover:scale-105 duration-500 hover:shadow-primary/5"
+                  style={{
+                    animation: 'float 7s ease-in-out infinite',
+                  }}
+                >
+                  <style>{`
+                    @keyframes float {
+                      0%, 100% { transform: translateY(0px); }
+                      50% { transform: translateY(-12px); }
+                    }
+                    @keyframes float-delayed {
+                      0%, 100% { transform: translateY(0px); }
+                      50% { transform: translateY(-8px); }
+                    }
+                  `}</style>
                   <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] font-bold">MG</div>
-                    <div>
-                      <p className="font-heading font-semibold text-sm">Dra. María García</p>
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 text-[var(--color-primary)] font-bold text-sm">
+                      MG
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-heading font-bold text-sm text-[var(--color-text)] truncate">Dra. María García</p>
                       <p className="text-xs text-[var(--color-text-muted)]">Pediatría</p>
                     </div>
-                    <Badge className="ml-auto bg-emerald-100 text-emerald-700 border-0 text-[10px]">
-                      <Shield className="h-3 w-3 mr-0.5" /> Verificada
+                    <Badge className="ml-auto bg-emerald-50 text-[var(--color-primary)] border border-emerald-100/30 text-[10px] px-2 py-0.5 font-medium shrink-0">
+                      <Shield className="h-3 w-3 mr-0.5 text-[var(--color-primary)] fill-[var(--color-primary)]/20" /> Verificada
                     </Badge>
                   </div>
-                  <div className="mt-3 flex items-center gap-1">
+                  <div className="mt-4 flex items-center gap-1">
                     {[1,2,3,4,5].map(i => <Star key={i} className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />)}
-                    <span className="text-xs text-[var(--color-text-muted)] ml-1">4.9 (127)</span>
+                    <span className="text-xs font-semibold text-[var(--color-text-secondary)] ml-1.5">4.9</span>
+                    <span className="text-xs text-[var(--color-text-muted)]">(127 reseñas)</span>
                   </div>
-                  <div className="mt-3 flex items-center justify-between">
-                    <span className="text-lg font-bold text-[var(--color-primary)]">C$600</span>
-                    <Button size="sm" className="bg-[var(--color-primary)] text-white rounded-xl text-xs h-8">Agendar</Button>
+                  <div className="mt-4 pt-3.5 border-t border-[var(--color-border)] flex items-center justify-between">
+                    <span className="text-base font-bold text-[var(--color-text)]">C$ 600</span>
+                    <Button size="sm" className="bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl text-xs px-4 h-8">
+                      Agendar
+                    </Button>
                   </div>
                 </div>
-                {/* Floating card 2 */}
-                <div className="absolute top-32 left-0 w-64 rounded-2xl bg-white p-4 shadow-lg border border-[var(--color-border)]">
-                  <div className="flex items-center gap-2 text-sm">
-                    <CalendarCheck className="h-5 w-5 text-[var(--color-primary)]" />
-                    <span className="font-medium">Cita confirmada</span>
+
+                {/* Floating card 2 - Cita Confirmada */}
+                <div 
+                  className="absolute top-[180px] left-10 w-[270px] rounded-2xl bg-white p-4.5 shadow-xl border border-[var(--color-border)] hover:border-[var(--color-primary)]/20 transition-all hover:scale-105 duration-500 hover:shadow-primary/5"
+                  style={{
+                    animation: 'float-delayed 8s ease-in-out infinite',
+                    animationDelay: '1.5s'
+                  }}
+                >
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[var(--color-primary)]">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-primary)]/10">
+                      <CalendarCheck className="h-4 w-4 text-[var(--color-primary)]" />
+                    </div>
+                    <span className="text-xs">Cita confirmada</span>
                   </div>
-                  <p className="mt-2 text-xs text-[var(--color-text-secondary)]">Hoy 10:00 AM — Dr. Carlos Martínez</p>
-                  <p className="text-xs text-[var(--color-text-muted)]">Cardiología — Centro Médico Vivian Pellas</p>
+                  <p className="mt-2.5 text-xs font-bold text-[var(--color-text)] leading-snug">Hoy 10:00 AM — Dr. Carlos Martínez</p>
+                  <p className="text-[10px] text-[var(--color-text-secondary)] mt-0.5">Cardiología — Vivian Pellas</p>
                 </div>
-                {/* Floating card 3 */}
-                <div className="absolute bottom-20 right-8 w-56 rounded-2xl bg-[var(--color-primary)] p-4 text-white shadow-xl">
+
+                {/* Floating card 3 - Pre-registro */}
+                <div 
+                  className="absolute bottom-10 right-4 w-[260px] rounded-2xl bg-gradient-to-r from-[var(--color-primary)]/95 to-[var(--color-primary-dark)]/95 p-5 text-white shadow-2xl transition-all hover:scale-105 duration-500 hover:shadow-primary/10"
+                  style={{
+                    animation: 'float 9s ease-in-out infinite',
+                    animationDelay: '0.7s'
+                  }}
+                >
                   <div className="flex items-center gap-2">
-                    <Zap className="h-5 w-5" />
-                    <span className="font-heading font-semibold text-sm">Pre-registro</span>
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/20">
+                      <Zap className="h-4 w-4 text-white fill-white/20" />
+                    </div>
+                    <span className="font-heading font-bold text-xs">Pre-registro</span>
                   </div>
-                  <p className="mt-2 text-xs opacity-80">Completá tus datos antes de llegar a consulta</p>
+                  <p className="mt-2.5 text-[10px] text-white/90 leading-relaxed">Completá tus datos de salud de forma segura antes de llegar a tu consulta médica.</p>
                 </div>
               </div>
             </div>
@@ -203,7 +250,7 @@ export default function LandingPage() {
                       </div>
                       <div className="min-w-0">
                         <h3 className="font-heading font-semibold text-sm truncate group-hover:text-[var(--color-primary)] transition-colors">{doc.displayName}</h3>
-                        <p className="text-xs text-[var(--color-text-muted)] mt-0.5">{doc.specialties[0]}</p>
+                        <p className="text-xs text-[var(--color-text-muted)] mt-0.5">{doc.specialties?.[0] || doc.professionalTitle || "Médico General"}</p>
                         <div className="flex items-center gap-1 mt-1">
                           <Shield className="h-3 w-3 text-[var(--color-primary)]" />
                           <span className="text-[10px] text-[var(--color-primary)] font-medium">Verificado</span>
@@ -217,7 +264,7 @@ export default function LandingPage() {
                       <span className="text-xs text-[var(--color-text-muted)] ml-1">{doc.rating} ({doc.reviewCount})</span>
                     </div>
                     <div className="mt-3 flex items-center justify-between text-xs text-[var(--color-text-muted)]">
-                      <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{doc.locations[0]?.city}</span>
+                      <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{doc.locations?.[0]?.city || "Managua"}</span>
                       <span>{doc.yearsExperience} años exp.</span>
                     </div>
                     <div className="mt-4 pt-4 border-t border-[var(--color-border)] flex items-center justify-between">

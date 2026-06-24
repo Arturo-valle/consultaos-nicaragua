@@ -37,7 +37,7 @@ export default function PublicHeader() {
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-2">
             {links.map(l => (
               <Link key={l.to} to={l.to} className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors hover:bg-[var(--color-primary)]/10 hover:text-[var(--color-primary)] ${location.pathname === l.to ? 'text-[var(--color-primary)] bg-[var(--color-primary)]/10' : 'text-[var(--color-text-secondary)]'}`}>
                 {l.label}
@@ -48,10 +48,10 @@ export default function PublicHeader() {
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
             <Link to="/login">
-              <Button variant="ghost" size="sm" className="text-[var(--color-text-secondary)]">Iniciar Sesión</Button>
+              <Button variant="ghost" className="text-[var(--color-text-secondary)] rounded-xl">Iniciar Sesión</Button>
             </Link>
             <Link to="/registro?role=doctor">
-              <Button size="sm" className="bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl">Soy Médico</Button>
+              <Button className="bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl">Soy Médico</Button>
             </Link>
           </div>
 
